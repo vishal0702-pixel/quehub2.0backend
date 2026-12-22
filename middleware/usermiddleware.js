@@ -2,9 +2,18 @@ const JWT = require('jsonwebtoken');
 const User = require('../models/user');
 const redisclient = require('../config/redis_db');
 
+const getTokenFromRequest = (req) => {
+  const authHeader = req.headers?.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const bearerToken = authHeader.slice(7).trim();
+    if (bearerToken) return bearerToken;
+  }
+  return req.cookies?.token || null;
+};
+
 const usermiddleware = async (req, res, next) => {
   try {
-    const token = req.cookies?.token;
+    const token = getTokenFromRequest(req);
 
     if (!token) {
       return res.status(401).json({ message: 'Authentication required. Please log in.' });

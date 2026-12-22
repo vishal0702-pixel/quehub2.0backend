@@ -67,6 +67,7 @@ const register = async (req, res) => {
 
     return res.status(201).json({
       user: formatUser(user),
+      token,
       message: 'Registered successfully',
     });
   } catch (err) {
@@ -112,6 +113,7 @@ const login = async (req, res) => {
 
     return res.status(200).json({
       user: formatUser(user),
+      token,
       message: 'Login successful',
     });
   } catch (err) {
@@ -122,7 +124,12 @@ const login = async (req, res) => {
 
 const logout = async (req, res) => {
   try {
-    const token = req.cookies?.token;
+    const authHeader = req.headers?.authorization;
+    const bearerToken =
+      authHeader && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : null;
+    const token = bearerToken || req.cookies?.token;
 
     if (token && redisclient.isOpen) {
       const payload = jwt.decode(token);

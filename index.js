@@ -32,10 +32,17 @@ const allowedOrigins = Array.from(
   ])
 );
 
+const isAllowedOrigin = (origin) => {
+  if (!origin) return false;
+  if (allowedOrigins.includes(origin)) return true;
+  // Allow Vercel preview deployments for this project
+  return /^https:\/\/quehub2-0frontend[a-z0-9-]*\.vercel\.app$/i.test(origin);
+};
+
 /* CORS & Preflight Middleware */
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && allowedOrigins.includes(origin)) {
+  if (isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
