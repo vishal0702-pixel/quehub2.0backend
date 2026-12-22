@@ -27,6 +27,7 @@ const allowedOrigins = Array.from(
     'http://localhost:5173',
     'http://localhost:5174',
     'https://quehub-frontend.vercel.app',
+    'https://quehub2-0frontend.vercel.app',
     ...envOrigins,
   ])
 );
